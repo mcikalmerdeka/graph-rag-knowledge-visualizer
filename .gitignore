@@ -1,12 +1,14 @@
 # Environment files
 .env
 .venv
+.streamlit/secrets.toml
 
 # Python cache files
 __pycache__/
-
-# Library generated files
-lib/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
 
 # Temporary files
 temp/
@@ -19,3 +21,15 @@ logs/
 
 # Output files
 output/
+
+# Local reference implementation
+reference_revamp_2/
+
+# AXIOM
+.agents/
+.env.axiom
+opencode.json
+
+# Superpowers execution ledger
+.superpowers/
+docs/superpowers/

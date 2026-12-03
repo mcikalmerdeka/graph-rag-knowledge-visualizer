@@ -2,7 +2,7 @@
 
 ## First Generation: The Matriarch
 
-**Elizabeth Hartman**
+Elizabeth Hartman
 - Role: Grandmother and family matriarch
 - Birth Year: 1945 (age 80 in 2025)
 - Location: Chicago, Illinois
@@ -16,7 +16,7 @@
 
 ## Second Generation: Elizabeth's Children
 
-**Michael Hartman**
+Michael Hartman
 - Birth Year: 1970 (age 55)
 - Occupation: Software Engineer
 - Location: Seattle, Washington
@@ -26,7 +26,7 @@
 - Children: 2 (Andrew, Sophie)
 - Interests: Hiking, photography, wine collecting
 
-**Laura Hartman**
+Laura Hartman
 - Birth Year: 1973 (age 52)
 - Occupation: Pediatric Nurse Practitioner
 - Location: Denver, Colorado
@@ -37,7 +37,7 @@
 - Note: Laura kept Hartman as middle name; children took Miller surname
 - Interests: Skiing, gardening, volunteering at children's hospital
 
-**Daniel Hartman**
+Daniel Hartman
 - Birth Year: 1978 (age 47)
 - Occupation: Financial Analyst
 - Location: Boston, Massachusetts
@@ -52,9 +52,9 @@
 
 ## Third Generation: Grandchildren
 
-**Michael and Rebecca's Children:**
+Michael and Rebecca's Children:
 
-**Andrew Hartman**
+Andrew Hartman
 - Birth Year: 1998 (age 27)
 - Location: San Francisco, California
 - Occupation: UX Designer at tech startup
@@ -63,7 +63,7 @@
 - Sibling: Sophie (younger sister)
 - Interests: Surfing, coding, indie music
 
-**Sophie Hartman**
+Sophie Hartman
 - Birth Year: 2001 (age 24)
 - Location: Portland, Oregon
 - Occupation: Graduate student (Environmental Science)
@@ -72,9 +72,9 @@
 - Sibling: Andrew (older brother)
 - Interests: Climate activism, hiking, vegan cooking
 
-**Laura and Jonathan's Children:**
+Laura and Jonathan's Children:
 
-**Emily Miller**
+Emily Miller
 - Birth Year: 2000 (age 25)
 - Location: New York City, New York
 - Occupation: Journalist at online news publication
@@ -83,7 +83,7 @@
 - Siblings: Nathan (younger brother), Olivia (youngest sister)
 - Interests: Writing, theater, urban exploration
 
-**Nathan Miller**
+Nathan Miller
 - Birth Year: 2003 (age 22)
 - Location: Boulder, Colorado (attending university)
 - Occupation: Student / Part-time barista
@@ -92,7 +92,7 @@
 - Siblings: Emily (older sister), Olivia (younger sister)
 - Interests: Rock climbing, entrepreneurship, cryptocurrency
 
-**Olivia Miller**
+Olivia Miller
 - Birth Year: 2006 (age 19)
 - Location: Denver, Colorado (living at home)
 - Occupation: College freshman
@@ -101,9 +101,9 @@
 - Siblings: Emily (oldest sister), Nathan (older brother)
 - Interests: Art, photography, travel, fashion design
 
-**Daniel and Caroline's Child:**
+Daniel and Caroline's Child:
 
-**Lucas Hartman**
+Lucas Hartman
 - Birth Year: 2008 (age 17)
 - Location: Boston, Massachusetts (living at home)
 - Occupation: High school junior
@@ -116,18 +116,18 @@
 
 ## Family Relationship Summary
 
-**Generational Breakdown:**
-- **Generation 1:** 1 (Elizabeth - grandmother)
-- **Generation 2:** 6 (3 children + 3 spouses)
-- **Generation 3:** 6 (all grandchildren)
-- **Total Family Members:** 13 individuals
+Generational Breakdown:
+- Generation 1: 1 (Elizabeth - grandmother)
+- Generation 2: 6 (3 children + 3 spouses)
+- Generation 3: 6 (all grandchildren)
+- Total Family Members: 13 individuals
 
-**Sibling Relationships:**
+Sibling Relationships:
 - Michael and Laura are brother and sister
 - Michael and Daniel are brothers
 - Laura and Daniel are brother and sister
 
-**Cousin Relationships:**
+Cousin Relationships:
 All 6 grandchildren are first cousins through their shared grandmother Elizabeth:
 - Andrew is cousin to Emily, Nathan, Olivia, and Lucas
 - Sophie is cousin to Emily, Nathan, Olivia, and Lucas
@@ -136,17 +136,17 @@ All 6 grandchildren are first cousins through their shared grandmother Elizabeth
 - Olivia is cousin to Andrew, Sophie, Emily, Nathan, and Lucas
 - Lucas is cousin to Andrew, Sophie, Emily, Nathan, and Olivia
 
-**Age Range:**
+Age Range:
 - Oldest: Elizabeth (80 years)
 - Youngest: Lucas (17 years)
 - Age span across generations: 63 years
 
-**Geographic Distribution:**
+Geographic Distribution:
 - West Coast: Michael's family (Seattle), Sophie (Portland)
 - Mountain States: Laura's family (Denver/Boulder)
 - East Coast: Daniel's family (Boston), Emily (New York City)
 
-**Family Traditions:**
+Family Traditions:
 - Annual reunion at grandmother's house in Chicago (Thanksgiving)
 - Group vacation every two years (last was Hawaii 2024)
 - Weekly Sunday video calls during COVID, now monthly

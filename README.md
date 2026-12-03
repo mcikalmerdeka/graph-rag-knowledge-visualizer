@@ -1,503 +1,184 @@
 # Graph RAG Knowledge Visualizer
 
-A powerful Python application that combines **Knowledge Graph Generation** with **Graph RAG (Retrieval-Augmented Generation)** to extract structured knowledge from unstructured text, visualize it as interactive graphs, and query it using natural language.
+Turn text into an explorable knowledge graph, then ask questions grounded in that graph. The app extracts entities and relationships with **GPT-6 Luna**, renders them with PyVis, and answers questions using entity matching plus graph traversal.
 
-Try the deployed application here: [Streamlit Cloud](https://graph-rag-knowledge-visualizer-quoqqdsdcqpqmu88qzzzda.streamlit.app/)
+Try the deployed app: [Streamlit Cloud](https://graph-rag-knowledge-visualizer-quoqqdsdcqpqmu88qzzzda.streamlit.app/)
 
-![Knowledge Graph Visualization](assets/image_header.png)
+![Knowledge graph visualization](assets/image_header.png)
 
-_Interactive knowledge graph visualization with AI-powered Q&A capabilities_
+## Features
 
-## 🚀 Features
+- **Multi-format input** — paste text, or upload `.txt`, `.md`, `.pdf`, and `.docx` files.
+- **Whole-document graphs** — long sources are chunked, extracted chunk by chunk, then merged and deduplicated into one graph.
+- **Interactive visualization** — physics-based PyVis graph rendered in memory, with entity-type colors and degree-based node sizes.
+- **Grounded Q&A** — answers use only the retrieved graph context, with the entities and relationships shown as sources.
+- **Conversational follow-ups** — follow-up questions are rewritten into standalone retrieval queries before searching.
+- **Cloud-first** — runs on Streamlit Community Cloud with only an OpenAI key. Neo4j is optional.
+- **Portable persistence** — download/upload versioned graph JSON; optionally save to Neo4j Aura.
+- **Single model, explicit effort** — GPT-6 Luna with None/Low/Medium/High reasoning effort.
 
-### Knowledge Graph Generation
+## Model and effort
 
-- **AI-Powered Extraction**: Uses OpenAI GPT models to automatically identify entities, relationships, and concepts from text
-- **Interactive Visualizations**: Beautiful, physics-based network graphs using PyVis
-- **Multiple Input Methods**: Support for file upload (.txt), direct text input, and example data
-- **Customizable Schemas**: Define allowed node types and relationship patterns for structured extraction
-- **Async Processing**: High-performance asynchronous text processing with automatic chunking
-- **Neo4j Integration**: Store knowledge graphs in Neo4j database for persistent storage and querying
+| Model | Provider | Model ID | Notes |
+|---|---|---|---|
+| GPT-6 Luna | OpenAI | `gpt-6-luna` | Text extraction and answers; `reasoning_effort` |
 
-### Graph RAG (Question Answering)
+The sidebar exposes **None**, **Low**, **Medium**, and **High** effort. The default is **Low**. Higher effort is slower and more expensive. No sampling parameters such as `temperature` are sent to the model.
 
-- **Natural Language Queries**: Ask questions about your knowledge graph in plain English
-- **Semantic Search**: Finds relevant entities and relationships using vector similarity
-- **Context-Aware Answers**: LLM generates answers based on retrieved graph context
-- **Confidence Scoring**: See confidence levels for each answer
-- **Source Tracking**: View which entities and relationships contributed to the answer
+Graph extraction and answer generation use the selected effort. Follow-up condensation always uses effort **None**.
 
-### Neo4j Database Integration
+## Project structure
 
-- **Graph Persistence**: Store extracted knowledge graphs in Neo4j for long-term storage
-- **Cypher Query Support**: Execute Cypher queries against your graph database
-- **Graph Analytics**: Get statistics about your graph (node count, relationship types, etc.)
-- **Optional Storage**: Enable/disable Neo4j storage via sidebar toggle
+```text
+streamlit_app.py              # composition root and routing
+.streamlit/config.toml        # Blueprint light/dark theme
+graphrag/
+  config.py                   # paths, constants, env + Streamlit secrets
+  errors.py                   # domain exception hierarchy
+  logging_config.py           # console + logs/app.log
+  models.py                   # GPT-6 Luna registry and effort-aware builder
+  prompts.py                  # grounded-answer and condensation prompts
+  inputs.py                   # text/PDF/DOCX loaders, examples, chunking
+  graph.py                    # domain models, merge rules, stats, JSON I/O
+  extraction.py               # chunk -> LLMGraphTransformer -> merged graph
+  retrieval.py                # entity matching, k-hop context, answers
+  visualization.py            # in-memory theme-aware PyVis HTML
+  neo4j_store.py              # optional lazy Neo4j Aura adapter
+  ui.py                       # shared UI helpers
+  views/
+    onboarding.py             # first-run input and generation
+    graph_view.py             # stats, graph, tables, downloads, Neo4j
+    chat.py                   # chat history, suggestions, answers
+    about.py                  # model card, privacy, limitations
+tests/                        # unit tests + Streamlit AppTest smoke tests
+data/                         # example text sources
+docker/docker-compose.yml     # optional local Neo4j only
+```
 
-## 📋 Requirements
+## Quick start
 
-- Python 3.12+
-- OpenAI API key
-- (Optional) Neo4j database for graph persistence
-- Internet connection for LLM and visualization libraries
-
-## 🛠️ Installation
-
-**Note**: This project uses [uv](https://github.com/astral-sh/uv) as the recommended dependency manager.
-
-### Option 1: Using uv (Recommended)
-
-1. **Install uv** (if not already installed)
-
-   ```bash
-   # On Windows
-   powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
-
-   # On macOS/Linux
-   curl -LsSf https://astral.sh/uv/install.sh | sh
-   ```
-
-2. **Clone and setup**
-
-   ```bash
-   git clone https://github.com/mcikalmerdeka/graph-rag-knowledge-visualizer
-   cd knowledge-graph-visualizer
-   ```
-
-3. **Install dependencies with uv**
-
-   ```bash
-   uv sync
-   ```
-
-4. **Activate the virtual environment**
-
-   ```bash
-   uv shell
-   ```
-
-5. **Set up environment variables**
-
-   ```bash
-   echo "OPENAI_API_KEY=your_api_key_here" > .env
-   echo "NEO4J_PASSWORD=neo4j_password" >> .env
-   ```
-
-### Option 2: Traditional pip
-
-1. **Clone the repository**
-
-   ```bash
-   git clone https://github.com/mcikalmerdeka/graph-rag-knowledge-visualizer
-   cd knowledge-graph-visualizer
-   ```
-
-2. **Set up virtual environment**
-
-   ```bash
-   python -m venv .venv
-   source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-   ```
-
-3. **Install dependencies**
-
-   ```bash
-   pip install -e .
-   ```
-
-4. **Set up environment variables**
-
-   ```bash
-   echo "OPENAI_API_KEY=your_api_key_here" > .env
-   echo "NEO4J_PASSWORD=neo4j_password" >> .env
-   ```
-
-### Option 3: Docker Compose (App + Neo4j)
-
-The easiest way to run the full stack with Neo4j database:
-
-1. **Clone and setup**
-
-   ```bash
-   git clone https://github.com/mcikalmerdeka/graph-rag-knowledge-visualizer
-   cd knowledge-graph-visualizer
-   ```
-
-2. **Create .env file**
-
-   ```bash
-   echo "OPENAI_API_KEY=your_api_key_here" > .env
-   ```
-
-3. **Start with Docker Compose**
-
-   ```bash
-   docker-compose up -d
-   ```
-
-   This starts:
-   - Neo4j database on port 7474 (Browser) and 7687 (Bolt)
-   - Streamlit app on port 8501
-
-4. **Access the application**
-
-   - Web App: http://localhost:8501
-   - Neo4j Browser: http://localhost:7474
-   - Neo4j credentials: `neo4j` / `neo4j_password`
-
-5. **Stop the services**
-
-   ```bash
-   docker-compose down
-   ```
-
-## 📦 Dependencies
-
-- **Core ML**: `langchain`, `langchain-experimental`, `langchain-openai`, `openai`
-- **Database**: `langchain-neo4j`, `neo4j` (for graph persistence)
-- **Visualization**: `pyvis` (interactive graphs), `streamlit` (web interface)
-- **Data Processing**: `numpy`, `pandas`
-- **Utilities**: `python-dotenv`, `networkx`, `scikit-learn`
-
-## 🎯 Usage
-
-### Main Application (Streamlit Web App)
-
-The primary way to use the application is through the Streamlit web interface:
+### 1. Install dependencies
 
 ```bash
-# Using uv (recommended)
-uv run streamlit run app.py
-
-# Or using pip virtual environment
-streamlit run app.py
+uv sync
 ```
 
-The web interface provides two main sections:
+This project uses Python 3.14 and [uv](https://docs.astral.sh/uv/).
 
-**Section 1: Generate Knowledge Graph**
+### 2. Configure credentials
 
-- Upload .txt files or paste text directly
-- Select from example files in the sidebar
-- Extract knowledge graphs automatically
-- View interactive visualizations
-- See graph statistics (nodes, relationships, types)
-
-**Section 2: Ask Questions (Graph RAG)**
-
-- Query the knowledge graph using natural language
-- Get AI-generated answers with confidence scores
-- View retrieved context and relevant entities
-
-### Python API
-
-You can also use the application programmatically:
-
-```python
-from src.main import KnowledgeGraphGenerator
-from src.core.graph_rag import create_graph_rag
-
-# Generate knowledge graph
-generator = KnowledgeGraphGenerator()
-text = "Your text here..."
-graphs = generator.generate_sync(text)
-
-# Create Graph RAG for Q&A
-rag = create_graph_rag(graphs[0])
-
-# Query the graph
-result = rag.query("What are the main entities?")
-print(result['answer'])
-print(f"Confidence: {result['confidence']:.0%}")
-```
-
-## 📊 Example Data
-
-The repository includes simplified example files in the `data/` folder:
-
-- `elon_musk_profile.txt` - Profile of Elon Musk and his companies
-- `diabetes_medical_knowledge.txt` - Medical information about diabetes
-- `automotive_supply_chain.txt` - Automotive industry supply chain
-- `mergers_acquisitions_legal.txt` - M&A legal framework overview
-- `family_tree.txt` - Example family relationships
-
-## 🔧 Architecture
-
-### Core Components
-
-1. **`src/main.py`** - High-level API
-   - `KnowledgeGraphGenerator` class
-   - Schema-based extraction support
-   - Batch processing and merging capabilities
-   - Async/sync generation methods
-
-2. **`src/core/graph_transformer.py`** - Graph Extraction
-   - LLM-powered entity and relationship extraction
-   - Schema validation and enforcement
-   - Property extraction from text
-   - Statistics and metrics calculation
-
-3. **`src/core/visualization.py`** - Visualization Engine
-   - PyVis-based interactive graph rendering
-   - Color-coded nodes by type
-   - Physics-based force-directed layouts
-   - HTML export for sharing
-
-4. **`src/core/graph_rag.py`** - Graph RAG System
-   - Vector-based semantic search over entities
-   - Graph traversal for context expansion
-   - LLM answer generation with citations
-   - Confidence scoring and source tracking
-
-5. **`app.py`** - Streamlit Web Interface
-   - Two-section layout: Graph Generation + Graph RAG
-   - File upload and text input
-   - Sidebar with example file selection
-   - Real-time visualization display
-   - Interactive Q&A interface
-
-### Data Flow
-
-**Knowledge Graph Generation:**
-
-```
-Text Input → LLM Graph Transformer → Entity/Relationship Extraction → PyVis Visualization → Interactive HTML
-```
-
-**Graph RAG Query:**
-
-```
-User Question → Semantic Search (Entity Matching) → Graph Traversal → Context Extraction → LLM → Natural Language Answer
-```
-
-## 🎨 Visualization Features
-
-- **Physics-based Layout**: Force-directed graph with customizable physics
-- **Node Grouping**: Color-coded by entity type (Person, Organization, Product, etc.)
-- **Interactive Controls**: Zoom, pan, drag nodes, filter menu
-- **Edge Labels**: Relationship types clearly visible
-- **Responsive Design**: Works on desktop and mobile
-- **Dark Theme**: Professional appearance with high contrast
-
-## 🔍 Advanced Features
-
-### Custom Schema Definition
-
-Define specific node types and relationships for structured extraction:
-
-```python
-from src.models.graph_models import GraphSchema
-
-schema = GraphSchema(
-    allowed_nodes=["Person", "Organization", "Product"],
-    allowed_relationships=[
-        ("Person", "WORKS_AT", "Organization"),
-        ("Person", "FOUNDER", "Organization"),
-        ("Organization", "PRODUCES", "Product"),
-    ],
-    node_properties=["role", "date"],
-    strict_mode=True,
-)
-
-generator = KnowledgeGraphGenerator(schema=schema)
-```
-
-### Batch Processing
-
-Process multiple texts and merge results:
-
-```python
-texts = [text1, text2, text3]
-graphs = generator.generate_sync(texts)
-merged = generator.merge(graphs)
-```
-
-### Long Text Handling
-
-Automatic chunking for long documents:
-
-```python
-graphs = generator.generate_sync(
-    long_text,
-    chunk_size=800,
-     chunk_overlap=150
-)
-```
-
-## 🗄️ Neo4j Database Setup
-
-### Using Docker (Recommended)
-
-Start a local Neo4j instance with APOC plugins:
-
-**On Windows (PowerShell):**
-```powershell
-docker run --name neo4j-graph-db -p 7474:7474 -p 7687:7687 -d -e NEO4J_AUTH=neo4j/neo4j_password -e 'NEO4J_PLUGINS=[\"apoc\"]' neo4j:latest
-```
-
-**Wait 30-60 seconds** for Neo4j to fully start, then:
-- Neo4j Browser: http://localhost:7474
-- Username: `neo4j`
-- Password: `neo4j_password`
-
-### Environment Configuration
-
-Add these to your `.env` file:
+Create `.env` in the project root:
 
 ```env
-# Neo4j Database Configuration
-NEO4J_URI=bolt://localhost:7687
+OPENAI_API_KEY=sk-...
+```
+
+Neo4j is optional. For Neo4j Aura:
+
+```env
+NEO4J_URI=neo4j+s://your-instance.databases.neo4j.io
 NEO4J_USERNAME=neo4j
-NEO4J_PASSWORD=neo4j_password
+NEO4J_PASSWORD=your_password
 NEO4J_DATABASE=neo4j
-NEO4J_TIMEOUT=30
 ```
 
-### Using Neo4j in the App
-
-1. Start Neo4j container (or use Docker Compose)
-2. Run the Streamlit app
-3. In the sidebar, expand "🗄️ Neo4j Database"
-4. Check "Store graphs in Neo4j"
-5. Generate knowledge graphs - they'll be saved to the database
-
-### Neo4j Cloud (Aura)
-
-You can also use [Neo4j Aura](https://neo4j.com/cloud/platform/aura-graph-database/) (free tier available):
-
-1. Create an Aura account and database
-2. Get the connection URI from the Aura console
-3. Update your `.env` file with Aura credentials
-
-## 📁 Project Structure
-
-```
-knowledge-graph-visualizer/
-├── src/                           # Source code
-│   ├── config/settings.py         # Configuration management
-│   ├── core/                      # Core functionality
-│   │   ├── graph_transformer.py   # LLM graph extraction
-│   │   ├── neo4j_graph.py          # Neo4j database integration
-│   │   ├── visualization.py       # PyVis visualization
-│   │   └── graph_rag.py          # Graph RAG Q&A system
-│   ├── models/graph_models.py    # Data models (Node, Relationship, GraphDocument)
-│   ├── utils/helpers.py          # Utility functions
-│   ├── exceptions/               # Custom exceptions
-│   └── main.py                   # High-level API
-├── tests/                        # Unit test suite
-│   ├── test_graph_transformer.py
-│   ├── test_visualization.py
-│   └── test_utils.py
-├── data/                         # Example text files
-│   ├── elon_musk_profile.txt
-│   ├── diabetes_medical_knowledge.txt
-│   ├── automotive_supply_chain.txt
-│   ├── mergers_acquisitions_legal.txt
-│   └── family_tree.txt
-├── output/                       # Generated visualizations (auto-created)
-├── app.py                        # 🎯 Main entry point - Streamlit web app
-├── pyproject.toml               # Project configuration
-├── requirements.txt             # Dependencies
-├── docker-compose.yml           # Docker Compose for app + Neo4j
-├── Dockerfile                   # Docker image for Streamlit app
-├── .env                         # Environment variables (create this)
-└── README.md                    # This file
-```
-
-## 🧪 Testing
-
-Run the test suite:
+### 3. Run the app
 
 ```bash
-# Using uv
-uv run pytest tests/
-
-# Using pip
-pytest tests/
+uv run streamlit run streamlit_app.py
 ```
 
-Tests cover:
+Open `http://localhost:8501`, paste or upload a source, and press **Generate knowledge graph**.
 
-- Graph transformation and extraction
-- Visualization generation
-- Utility functions (chunking, merging, JSON operations)
+## Streamlit Community Cloud
 
-## 🚀 Performance Tips
+- Set the entry point to `streamlit_app.py`.
+- Open the app's **Settings → Secrets** and paste TOML syntax, not `.env` syntax:
 
-- **Chunk Size**: For long texts (>1000 characters), the system automatically chunks text. Adjust `chunk_size` based on your content.
-- **Model Selection**: Use `gpt-4.1-mini` for faster, cheaper extraction (default). Upgrade to `gpt-4` for complex texts.
-- **Caching**: Reuse `KnowledgeGraphGenerator` instances for multiple extractions to benefit from connection pooling.
-- **Async Processing**: Use `generator.generate()` (async) for batch processing multiple files concurrently.
+```toml
+OPENAI_API_KEY = "sk-..."
 
-## 🔒 Security & Privacy
+# Optional: Neo4j Aura
+NEO4J_URI = "neo4j+s://your-instance.databases.neo4j.io"
+NEO4J_USERNAME = "neo4j"
+NEO4J_PASSWORD = "your_password"
+NEO4J_DATABASE = "neo4j"
+```
 
-- API keys stored in local `.env` file (never commit this file)
-- No data sent to external services except OpenAI API
-- All processing happens locally except LLM calls
-- Generated visualizations are local HTML files
-- No user data persistence or tracking
+- `.env` uses `KEY=value`; Streamlit Secrets use `KEY = "value"` (TOML). The setup panel shows both forms.
+- Do not rely on local disk: session state and any local files disappear when the app restarts. Use **Download graph JSON** or Neo4j Aura for persistence.
 
-## 🛠️ Troubleshooting
+`requirements.txt` is generated from the runtime dependencies for Cloud builds. `.streamlit/secrets.toml` is gitignored.
 
-**OpenAI API Errors:**
+## Persistence
 
-- Verify your API key in `.env` file
-- Check API key has sufficient credits
-- Ensure key has access to GPT-4 models
+### Graph JSON
 
-**Visualization Not Loading:**
+The graph view can download a versioned JSON file containing nodes, relationships, and source metadata. Use **Load graph JSON** in the graph view or **Load a saved graph** on onboarding to restore it. Invalid files are rejected with a clear error and do not replace the current graph.
 
-- PyVis auto-downloads dependencies on first use
-- Check internet connection for initial setup
-- Try refreshing the browser page
+### Neo4j Aura (optional)
 
-**Out of Memory:**
+Saving is always explicit: press **Save to Neo4j** in the graph view. The app never connects at boot, so a missing or unreachable database does not block generation or chat. The source text is attached when available; imported graphs save without source provenance.
 
-- Reduce `chunk_size` for very long texts
-- Process files individually instead of batching
-- Clear output folder periodically
+### Local Neo4j (optional)
 
-**Neo4j Connection Issues:**
+```bash
+docker compose -f docker/docker-compose.yml up -d
+```
 
-- **"No connection could be made"**: Neo4j container isn't running. Start it with: `docker run --name neo4j-graph-db -p 7474:7474 -p 7687:7687 -d -e NEO4J_AUTH=neo4j/neo4j_password -e 'NEO4J_PLUGINS=[\"apoc\"]' neo4j:latest`
-- **"Could not use APOC procedures"**: APOC plugin failed to load. Stop and restart the container.
-- **"Failed to connect to Neo4j"**: Check that your `.env` file has correct credentials matching the Docker container
-- Wait 30-60 seconds after starting Neo4j for it to fully initialize before running the app
+Then set `NEO4J_URI=bolt://localhost:7687` and the matching credentials in `.env`. This is for local development only; Cloud deployments should use Aura.
 
-**Docker Issues:**
+## Usage
 
-- **"docker: command not found"**: Install Docker Desktop from https://www.docker.com/products/docker-desktop
-- **Port already in use**: Stop existing containers using ports 7474, 7687, or 8501 with `docker stop <container_name>`
+1. Choose **Paste text**, **Upload files**, or **Example**.
+2. Adjust chunk size and overlap in the sidebar if needed.
+3. Generate the graph and inspect the **Knowledge graph** view.
+4. Switch to **Ask the graph** and ask a question, or pick a suggested question.
+5. Open **Sources** under an answer to inspect the entities and relationships used.
+6. Download JSON/HTML, load a saved graph, or save to Neo4j.
 
-## 🤝 Contributing
+Inputs are limited to 250,000 characters and 40 extraction chunks. Very large inputs should be split into separate graphs.
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Add tests for new functionality
-4. Commit your changes (`git commit -m 'Add amazing feature'`)
-5. Push to the branch (`git push origin feature/amazing-feature`)
-6. Open a Pull Request
+## Retrieval design
 
-## 📄 License
+Retrieval is deliberately explainable and embedding-free:
 
-This project is open source and available under the MIT License.
+1. Match question tokens against entity names, types, and properties, with fuzzy fallback for near-spellings.
+2. Expand the top entities through their neighborhood (up to two hops).
+3. Include relationship triples and shortest connection paths.
+4. Answer only from that graph context and report a context-coverage badge.
 
-## 🙏 Acknowledgments
+This works best when the question names an entity or relationship type. It is not vector search.
 
-- **LangChain** for the graph transformation framework
-- **OpenAI** for the GPT models powering extraction and Q&A
-- **Neo4j** for the graph database technology
-- **PyVis** for the interactive visualization engine
-- **Streamlit** for the web application framework
-- **NetworkX** for graph analysis and traversal
+## Tests and checks
 
-## 📞 Support
+```bash
+uv run pytest
+uv run ruff check .
+```
 
-For issues, questions, or contributions:
+The smoke tests boot the Streamlit app with a dummy key, seed a graph through session state, and make no network calls.
 
-1. Check existing issues in the repository
-2. Create a new issue with:
-   - Detailed description
-   - Steps to reproduce
-   - Error messages
-   - Sample data (if applicable)
+## Privacy
+
+- Source text and questions are sent to OpenAI.
+- Neo4j receives data only when you press **Save to Neo4j**.
+- There is no embedding model or vector database.
+- Graph JSON downloads are under your control.
+- API keys are read from `.env` or Streamlit secrets and are never logged.
+
+## Limitations
+
+- Extraction is probabilistic; the graph may miss, duplicate, or mislabel facts.
+- No schema enforcement; relationship labels come from the model.
+- Retrieval is keyword/traversal based, not semantic.
+- Responses are not token-streamed; progress uses `st.status`.
+- Cloud sessions are ephemeral; download JSON or use Neo4j Aura.
+- The PyVis visualization loads vis-network from a CDN.
+- The `notebooks/` folder is exploratory and not part of the deployed app.
+
+## Author
+
+Developed by **Muhammad Cikal Merdeka** — Data Analyst / Data Scientist
+
+[Email](mailto:mcikalmerdeka@gmail.com) · [GitHub](https://github.com/mcikalmerdeka) · [LinkedIn](https://www.linkedin.com/in/mcikalmerdeka)
