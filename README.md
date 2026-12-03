@@ -2,7 +2,7 @@
 
 Turn text into an explorable knowledge graph, then ask questions grounded in that graph. The app extracts entities and relationships with **GPT-6 Luna**, renders them with PyVis, and answers questions using entity matching plus graph traversal.
 
-Try the deployed app: [Streamlit Cloud](https://graph-rag-knowledge-visualizer-quoqqdsdcqpqmu88qzzzda.streamlit.app/)
+Try the deployed app: [Streamlit Cloud](https://graph-rag-knowledge-visualizer-etbwdazqdfaeuzvb98afzv.streamlit.app/)
 
 ![Knowledge graph visualization](assets/image_header.png)
 
@@ -19,9 +19,9 @@ Try the deployed app: [Streamlit Cloud](https://graph-rag-knowledge-visualizer-q
 
 ## Model and effort
 
-| Model | Provider | Model ID | Notes |
-|---|---|---|---|
-| GPT-6 Luna | OpenAI | `gpt-6-luna` | Text extraction and answers; `reasoning_effort` |
+| Model      | Provider | Model ID     | Notes                                           |
+| ---------- | -------- | ------------ | ----------------------------------------------- |
+| GPT-6 Luna | OpenAI   | `gpt-6-luna` | Text extraction and answers; `reasoning_effort` |
 
 The sidebar exposes **None**, **Low**, **Medium**, and **High** effort. The default is **Low**. Higher effort is slower and more expensive. No sampling parameters such as `temperature` are sent to the model.
 
